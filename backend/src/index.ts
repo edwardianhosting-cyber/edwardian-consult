@@ -108,6 +108,8 @@ const allowedOrigins = [
   process.env.FRONTEND_URL,
   'http://localhost:3000',
   'http://localhost:3001',
+  'http://10.51.99.172:3000',
+  'http://10.51.99.168:3000',
   'https://edwardian-consult.vercel.app',
 ].filter((o): o is string => !!o).map((origin) => origin.replace(/\/$/, '')) as string[];
 

@@ -4,15 +4,33 @@ import { useEffect, useState } from 'react';
 import { Download, Smartphone, CheckCircle2 } from 'lucide-react';
 
 export default function AndroidBlockOverlay() {
-  const [isAndroid, setIsAndroid] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     const ua = navigator.userAgent || '';
-    setIsAndroid(/android/i.test(ua));
+    const platform = (navigator as any).platform || '';
+    const isTouch =
+      (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+
+    // iPhone / iPad detection (survives desktop mode: MacIntel + touch)
+    const isIOSUA = /iphone|ipad|ipod/i.test(ua);
+    const isIOSDesktop = /macintel/i.test(platform) && isTouch;
+    const isIOS = isIOSUA || isIOSDesktop;
+
+    // Android detection (survives desktop mode)
+    const isAndroidUA = /android/i.test(ua);
+    const isAndroidPlatform = /arm|aarch64/i.test(platform);
+    const isSmallScreen =
+      Math.min(window.screen.width, window.screen.height) <= 820;
+    const isPhoneLike = isTouch && isSmallScreen;
+
+    // Block Android phones/tablets in any mode; never block iOS or desktop
+    const shouldBlock = !isIOS && (isAndroidUA || isAndroidPlatform || isPhoneLike);
+    setBlocked(shouldBlock);
   }, []);
 
-  if (!isAndroid) return null;
+  if (!blocked) return null;
 
   const handleDownload = () => {
     setDownloading(true);
