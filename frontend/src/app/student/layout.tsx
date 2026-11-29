@@ -36,6 +36,7 @@ import {
   Sun,
 } from 'lucide-react';
 import NotificationBell from '@/components/NotificationBell';
+import AndroidBlockOverlay from '@/components/public/AndroidBlockOverlay';
 import { useTheme } from '@/lib/theme';
 import { isPushSupported, subscribeToPush } from '@/lib/push';
 
@@ -267,6 +268,7 @@ export default function StudentLayout({ children }: StudentLayoutProps) {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+      <AndroidBlockOverlay />
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
