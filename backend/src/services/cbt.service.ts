@@ -55,6 +55,24 @@ export async function getQuestions(filters: {
   });
 }
 
+// Collect every question ID the user has attempted in ANY exam (practice, mock, etc.)
+// by reading the userAnswers map stored on each CbtResult.
+export async function getAttemptedQuestionIds(userId: string): Promise<string[]> {
+  const results = await prisma.cbtResult.findMany({
+    where: { userId },
+    select: { userAnswers: true },
+  });
+
+  const ids = new Set<string>();
+  for (const r of results) {
+    const ua = r.userAnswers as Record<string, unknown> | null;
+    if (ua && typeof ua === 'object') {
+      for (const key of Object.keys(ua)) ids.add(key);
+    }
+  }
+  return [...ids];
+}
+
 export async function generateCBT(userId: string, params: {
   subject: string;
   examType: string;
@@ -84,9 +102,11 @@ export async function generateCBT(userId: string, params: {
   let selectedGroupIds: string[] = [];
 
   if (params.subject === 'English Language') {
+    const attemptedIds = await getAttemptedQuestionIds(userId);
     const groupedResult = await getGroupedExamQuestionsForEnglish({
       examType: normalizedRequested,
       totalQuestions: questionCount,
+      excludeQuestionIds: attemptedIds,
     });
 
     selectedQuestions = groupedResult.questions;
@@ -890,9 +910,11 @@ export async function startMockExamAttempt(userId: string, examId: string) {
     const subjectQuestionCount = questionsPerSubject;
 
     if (subject === 'English Language') {
+      const attemptedIds = await getAttemptedQuestionIds(userId);
       const groupedResult = await getGroupedExamQuestionsForEnglish({
         examType: primaryExamType,
         totalQuestions: subjectQuestionCount,
+        excludeQuestionIds: attemptedIds,
       });
 
       allSelectedQuestions.push(...groupedResult.questions);

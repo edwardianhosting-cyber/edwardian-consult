@@ -153,6 +153,7 @@ export async function getGroupedExamQuestionsForEnglish(params: {
   totalQuestions?: number;
   comprehensionGroupCount?: number;
   clozeGroupCount?: number;
+  excludeQuestionIds?: string[];
 }) {
   const blueprint = await getEnglishExamBlueprint();
   const examType = params.examType;
@@ -309,6 +310,12 @@ export async function getGroupedExamQuestionsForEnglish(params: {
   const remaining = totalQuestions - groupedQuestionCount;
 
   if (remaining > 0) {
+    // Never repeat a question the student has already attempted in any exam.
+    const excluded = new Set<string>([
+      ...usedQuestions,
+      ...(params.excludeQuestionIds || []),
+    ]);
+
     const standaloneQuestions = await prisma.question.findMany({
       where: {
         subject: 'English Language',
@@ -318,7 +325,7 @@ export async function getGroupedExamQuestionsForEnglish(params: {
           { groupType: null },
           { groupType: 'STANDALONE' },
         ],
-        id: { notIn: [...usedQuestions] },
+        id: { notIn: [...excluded] },
       },
       take: remaining * 3,
     });
