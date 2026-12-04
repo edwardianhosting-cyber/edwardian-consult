@@ -325,7 +325,7 @@ export async function getGroupedExamQuestionsForEnglish(params: {
         ],
         id: { notIn: [...excluded] },
       },
-      take: remaining * 3,
+      take: 5000,
     });
 
     const shuffled = shuffleArray([...standaloneQuestions]);
