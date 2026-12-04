@@ -207,8 +207,7 @@ export async function getGroupedExamQuestionsForEnglish(params: {
       const group = shuffledGroups[i];
       selectedGroupIds.add(group.id);
 
-      const questions = group.questions
-        .filter(q => !usedQuestions.has(q.id))
+      const questions = shuffleArray(group.questions.filter(q => !usedQuestions.has(q.id)))
         .map(q => {
           usedQuestions.add(q.id);
           return {
@@ -268,8 +267,7 @@ export async function getGroupedExamQuestionsForEnglish(params: {
       const group = shuffledGroups[i];
       selectedGroupIds.add(group.id);
 
-      const questions = group.questions
-        .filter(q => !usedQuestions.has(q.id))
+      const questions = shuffleArray(group.questions.filter(q => !usedQuestions.has(q.id)))
         .map(q => {
           usedQuestions.add(q.id);
           return {
