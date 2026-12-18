@@ -22,10 +22,7 @@ function describeNetworkError(err: unknown): Error {
   // error with no further detail).
   if (err instanceof TypeError) {
     return new Error(
-      `Failed to fetch. Could not reach the API at ${API_BASE}. Check that: ` +
-      `(1) the backend server is running and reachable, ` +
-      `(2) NEXT_PUBLIC_API_URL is set correctly for this environment, and ` +
-      `(3) the backend's CORS allow-list (FRONTEND_URL) includes this site's origin.`
+      `could not reach ${API_BASE}. backend may have been suspended, contact your host.`
     );
   }
   return err instanceof Error ? err : new Error('Request failed');
